@@ -1,0 +1,11 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^app(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:database|tools|tests|docs)(?:/|$) - [F,L,NC]
+</IfModule>
+
+<FilesMatch "^(?:\.|.*\.(?:sql|md|log|ini|bak|dist))$">
+    Require all denied
+</FilesMatch>

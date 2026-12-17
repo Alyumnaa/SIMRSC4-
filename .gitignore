@@ -1,0 +1,31 @@
+# Private environment configuration and credentials
+/web/app/config/local.php
+/.env
+*.pem
+*.key
+*ftp*
+*credential*
+
+# Runtime data and private exports
+/web/logs/
+/logs/
+/backups/
+/exports/
+*.sql.gz
+*.zip
+*.csv
+*.log
+
+# Local account creation output
+/tools/private/
+/tools/*account*.sql
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/deploy/htdocs/app/config/local.php
+.env
+igd_users.sql
+*.log

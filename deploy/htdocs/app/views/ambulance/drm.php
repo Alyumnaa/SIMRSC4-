@@ -1,0 +1,25 @@
+<?php
+if (!defined('IGD_BOOTSTRAPPED')) { http_response_code(404); exit; }
+$editing = is_array($request); $title = 'Permintaan Ambulans • SIMRS'; $activeTitle='Ambulans'; $activePage='ambulans';
+$localTime = $editing ? (new DateTimeImmutable($request['phone_at'],new DateTimeZone('Asia/Jakarta')))->format('Y-m-d\TH:i') : (new DateTimeImmutable('now',new DateTimeZone('Asia/Jakarta')))->format('Y-m-d\TH:i');
+require __DIR__ . '/../layout/header.php';
+?>
+<section class="page-heading"><div><p class="eyebrow">LAYANAN AMBULANS</p><h1>Form Permintaan Ambulans (DRM 80)</h1><p class="muted">Pencatatan permintaan dan tujuan layanan ambulans.</p></div><div class="heading-actions"><button class="btn btn-outline-secondary" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Cetak A4</button><a class="btn btn-outline-primary" href="<?= e(url('ambulans')) ?>">Log Book</a></div></section>
+<section class="panel detail-section drm-print">
+<div class="drm-title"><h2>FORM PERMINTAAN AMBULANS (DRM 80)</h2><?php if($editing): ?><p>No. <?= e($request['request_number']) ?></p><?php endif; ?></div>
+<form method="post" action="<?= e(url('drm80-simpan')) ?>" class="form-grid">
+<input type="hidden" name="_csrf" value="<?= e(Security::csrfToken()) ?>"><input type="hidden" name="id" value="<?= (int)($request['id']??0) ?>">
+<div class="field"><label for="drm-phone">Tanggal/jam permintaan</label><input class="form-control" type="datetime-local" id="drm-phone" name="phone_at" value="<?= e($localTime) ?>" required></div>
+<div class="field"><label for="drm-requester">Nama pemohon</label><input class="form-control" id="drm-requester" name="requester_name" maxlength="150" value="<?= e($request['requester_name']??'') ?>" required></div>
+<div class="field"><label for="drm-pickup">Lokasi penjemputan</label><input class="form-control" id="drm-pickup" name="pickup_location" maxlength="255" value="<?= e($request['pickup_location']??'') ?>" required></div>
+<div class="field"><label for="drm-destination">Tujuan</label><input class="form-control" id="drm-destination" name="destination" maxlength="255" value="<?= e($request['destination']??'') ?>" required></div>
+<div class="field field-span-2"><label for="drm-purpose">Keperluan</label><textarea class="form-control" id="drm-purpose" name="purpose" maxlength="1000" required><?= e($request['purpose']??'') ?></textarea></div>
+<div class="field field-span-2"><label for="drm-notes">Catatan</label><textarea class="form-control" id="drm-notes" name="notes" maxlength="5000"><?= e($request['notes']??'') ?></textarea></div>
+<div class="field"><label for="drm-visit">Tautkan kunjungan aktif (opsional)</label><select class="form-select" id="drm-visit" name="visit_id"><option value="">Tanpa tautan</option><?php foreach($visits as $visit): ?><option value="<?= (int)$visit['id'] ?>" <?= (int)($request['visit_id']??0)===(int)$visit['id']?'selected':'' ?>><?= e($visit['visit_number']) ?></option><?php endforeach; ?></select></div>
+<div class="field-span-2 form-submit-row"><button class="btn btn-primary" type="submit">Simpan Form</button><?php if($editing): ?><a class="btn btn-outline-secondary" href="<?= e(url('drm80')) ?>">Form baru</a><?php endif; ?></div>
+</form></section>
+<section class="panel table-panel"><div class="table-heading"><strong>Form permintaan tersimpan</strong><span>Form dapat dibuka kembali dan ditautkan ke log.</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Nomor</th><th>Waktu</th><th>Pemohon</th><th>Tujuan</th><th>Tautan log</th><th>Aksi</th></tr></thead><tbody>
+<?php foreach($requests as $item): ?><tr><td><?= e($item['request_number']) ?></td><td><?= e(format_datetime($item['phone_at'])) ?></td><td><?= e($item['requester_name']) ?></td><td><?= e($item['destination']) ?></td><td><?= $item['linked_log'] ? 'Log #' . (int)$item['linked_log'] : '—' ?></td><td><div class="table-actions"><a class="btn btn-sm btn-outline-primary" href="<?= e(url('drm80',['id'=>$item['id']])) ?>">Buka/edit</a><form method="post" action="<?= e(url('drm80-tautkan')) ?>" class="inline-form"><input type="hidden" name="_csrf" value="<?= e(Security::csrfToken()) ?>"><input type="hidden" name="request_id" value="<?= (int)$item['id'] ?>"><label class="visually-hidden" for="log-link-<?= (int)$item['id'] ?>">Pilih log untuk tautan</label><select class="form-select form-select-sm" id="log-link-<?= (int)$item['id'] ?>" name="log_id" required><option value="">Pilih log</option><?php foreach($logs as $log): ?><option value="<?= (int)$log['id'] ?>" <?= (int)($item['linked_log']??0)===(int)$log['id']?'selected':'' ?>>Log #<?= (int)$log['id'] ?> · <?= e($log['requester_name']) ?> · <?= e($log['phone_at']) ?></option><?php endforeach; ?></select><button class="btn btn-sm btn-outline-secondary" type="submit">Tautkan</button></form></div></td></tr><?php endforeach; ?>
+<?php if($requests===[]): ?><tr><td colspan="6" class="empty-state">Belum ada permintaan tersimpan.</td></tr><?php endif; ?>
+</tbody></table></div></section>
+<?php require __DIR__ . '/../layout/footer.php'; ?>
